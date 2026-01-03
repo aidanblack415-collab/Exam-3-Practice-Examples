@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Scenario-Based Legal Exam (32Q) – Full Quiz</title>
+  <style>
+    :root { --bg:#f6f6f6; --card:#fff; --border:#d0d0d0; --text:#111; --muted:#555; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    h1,h2,h3 { margin: 0 0 10px 0; }
+    p { margin: 8px 0; color: var(--muted); line-height: 1.35; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .spacer { flex: 1 1 auto; }
+    .btn {
+      appearance:none; border:1px solid var(--border); background:#fff; color:#111;
+      padding:10px 14px; border-radius: 12px; cursor:pointer; font-weight:700;
+    }
+    .btn.primary { background:#111; color:#fff; border-color:#111; }
+    .btn.danger { background:#b00020; color:#fff; border-color:#b00020; }
+    .btn:disabled { opacity:.55; cursor:not-allowed; }
+    .pill {
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--border); background:#fff; padding:8px 12px; border-radius:999px;
+      font-weight:700;
+    }
+    .progress {
+      width: 100%; height: 10px; background: #e8e8e8; border-radius:999px; overflow:hidden;
+      border:1px solid var(--border);
+    }
+    .progress > div { height: 100%; width: 0%; background: #111; transition: width .2s ease; }
+    .qmeta { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .qtext { font-size: 1.05rem; font-weight: 800; margin-top: 10px; line-height: 1.35; }
+    .choices { margin-top: 10px; display:grid; gap:10px; }
+    .choice {
+      display:flex; gap:10px; align-items:flex-start;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .choice input { margin-top: 3px; transform: scale(1.15); }
+    .choice:hover { box-shadow: 0 1px 8px rgba(0,0,0,0.05); }
+    .choice.selected { border-color:#111; }
+    .flag { cursor:pointer; user-select:none; font-weight:900; }
+    .flag.on { color:#b00020; }
+    .toast { margin-top: 10px; font-weight: 800; }
+    .ok { color:#0b7a2a; }
+    .bad { color:#b00020; }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+    .reviewList { margin-top: 12px; display:grid; gap:10px; }
+    .reviewItem { border:1px solid var(--border); border-radius: 12px; padding: 12px; background:#fff; }
+    .reviewHead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tag { padding:4px 10px; border-radius:999px; font-weight:800; border:1px solid var(--border); background:#fff; }
+    .tag.correct { border-color:#0b7a2a; color:#0b7a2a; }
+    .tag.wrong { border-color:#b00020; color:#b00020; }
+    .tag.blank { border-color:#888; color:#444; }
+    .explain { margin-top: 8px; color:#222; line-height: 1.35; }
+    .small { font-size: 0.92rem; }
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border:1px solid var(--border); padding:2px 6px; border-radius: 8px; background:#fff;
+    }
+    .divider { height:1px; background: #e7e7e7; margin: 14px 0; }
+    .warn { color:#b00020; font-weight:800; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- START -->
+    <div id="screenStart" class="card">
+      <h1>Scenario-Based Legal Exam (32 Questions)</h1>
+      <p>One-question-at-a-time quiz with navigation, flags, progress bar, timer (optional), and a full review at the end.</p>
+      <div class="divider"></div>
+
+      <div class="grid2">
+        <div class="card" style="box-shadow:none;">
+          <h3>Settings</h3>
+          <label style="display:flex; gap:10px; align-items:center; margin-top:10px;">
+            <input id="toggleTimer" type="checkbox" />
+            <span><b>Enable timer</b> <span class="small muted">(counts up)</span></span>
+          </label>
+          <label style="display:flex; gap:10px; align-items:center; margin-top:10px;">
+            <input id="toggleShuffle" type="checkbox" />
+            <span><b>Shuffle question order</b> <span class="small muted">(optional)</span></span>
+          </label>
+          <p class="small muted" style="margin-top:10px;">
+            Tips: Use <span class="kbd">←</span>/<span class="kbd">→</span> to move, and <span class="kbd">1–4</span> to choose A–D.
+          </p>
+        </div>
+
+        <div class="card" style="box-shadow:none;">
+          <h3>Start</h3>
+          <p class="small muted">When you submit, you’ll get your score + a full review with explanations.</p>
+          <button class="btn primary" onclick="startQuiz()">Start Quiz</button>
+          <p class="small muted" style="margin-top:10px;">
+            Note: Answers/explanations here are built from the scenarios provided and common academy rules.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="screenQuiz" class="card" style="display:none;">
+      <div class="row">
+        <span class="pill">Progress: <span id="progressText">1/32</span></span>
+        <span class="pill">Answered: <span id="answeredCount">0</span>/32</span>
+        <span class="pill">Flagged: <span id="flaggedCount">0</span></span>
+        <span class="pill" id="timerPill" style="display:none;">Time: <span id="timerText">0:00</span></span>
+        <div class="spacer"></div>
+        <button class="btn" onclick="openJump()">Jump</button>
+        <button class="btn danger" onclick="confirmSubmit()">Submit</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qmeta" style="margin-top:12px;">
+          <span class="pill">Question <span id="qNum">1</span> of 32</span>
+          <span class="pill">Selected: <span id="selectedLabel" class="muted">None</span></span>
+          <span class="pill flag" id="flagBtn" onclick="toggleFlag()">⚑ Flag</span>
+        </div>
+
+        <div id="qText" class="qtext"></div>
+
+        <div id="choices" class="choices"></div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" id="prevBtn" onclick="prevQ()">Back</button>
+          <button class="btn primary" id="nextBtn" onclick="nextQ()">Next</button>
+          <div class="spacer"></div>
+          <button class="btn" onclick="clearAnswer()">Clear Answer</button>
+        </div>
+
+        <div id="toast" class="toast"></div>
+      </div>
+    </div>
+
+    <!-- JUMP MODAL -->
+    <div id="jumpModal" class="card" style="display:none; margin-top:14px;">
+      <div class="row">
+        <h3 style="margin:0;">Jump to Question</h3>
+        <div class="spacer"></div>
+        <button class="btn" onclick="closeJump()">Close</button>
+      </div>
+      <p class="small muted">Green = answered, Red = flagged, Gray = unanswered.</p>
+      <div id="jumpGrid" style="display:grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap:8px; margin-top:10px;"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="screenResults" class="card" style="display:none;">
+      <div class="row">
+        <h2 style="margin:0;">Results</h2>
+        <div class="spacer"></div>
+        <button class="btn" onclick="restart()">Restart</button>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <span class="pill"><b>Score:</b> <span id="scoreText">0/32</span></span>
+        <span class="pill"><b>Percent:</b> <span id="percentText">0%</span></span>
+        <span class="pill"><b>Time:</b> <span id="finalTime">—</span></span>
+      </div>
+      <p id="scoreMsg" style="margin-top:10px;"></p>
+
+      <div class="divider"></div>
+      <h3>Review (All Questions)</h3>
+      <div id="reviewList" class="reviewList"></div>
+    </div>
+  </div>
+
+<script>
+/** QUESTIONS + ANSWERS (A=0, B=1, C=2, D=3) */
+const baseQuestions = [
+  { q:"Officers arrest Marcus for armed robbery, place him in custody, and read Miranda warnings. Marcus nods his head but says nothing. Ten minutes later, officers begin questioning and Marcus answers. At trial, Marcus moves to suppress his statements.",
+    opts:["Silence invokes rights","Implied waiver","Written waiver required","Nodding invalid"],
+    ans:1, exp:"After Miranda, a suspect can impliedly waive by knowingly/voluntarily answering questions. A written or express waiver is not required in most cases."
+  },
+  { q:"During custodial interrogation, a suspect states, “I don’t know if I should talk without a lawyer.” Officers continue questioning.",
+    opts:["No violation","Any mention stops questioning","Miranda not triggered","Must clarify"],
+    ans:3, exp:"That’s not a clear, unambiguous request for counsel. Many academies test this as: officers should clarify before continuing to avoid suppression risk."
+  },
+  { q:"Officers arrest a homicide suspect and ask “Where is the gun?” before Miranda due to public safety concerns.",
+    opts:["Inadmissible custody","Miranda required","Public safety exception","Non-testimonial"],
+    ans:2, exp:"Under the public safety exception, officers may ask limited questions necessary to neutralize an immediate danger (like locating a weapon) before Miranda."
+  },
+  { q:"A charged suspect with counsel is questioned about an unrelated burglary without counsel present.",
+    opts:["Sixth Amendment violation","Admissible – unrelated crime","Fifth Amendment violation","Custody allows questioning"],
+    ans:1, exp:"The Sixth Amendment right to counsel is offense-specific. Questioning on an unrelated offense does not violate the Sixth Amendment (Miranda still applies if custodial interrogation)."
+  },
+  { q:"A suspect invokes silence. Two hours later, Miranda is re-read and the suspect agrees to speak.",
+    opts:["Never allowed","Cooling-off allowed","Lawyer required","Suspect must reinitiate"],
+    ans:1, exp:"Police can re-approach after honoring the right to silence if they ‘scrupulously honor’ it—time passed, fresh warnings, and no badgering."
+  },
+  { q:"During a photo array, an officer suggests a specific photo to a witness.",
+    opts:["Proper procedure","Impermissibly suggestive","Witness chose freely","Sixth Amendment issue"],
+    ans:1, exp:"Officer suggestion can make the procedure impermissibly suggestive and violate due process, risking suppression of the ID."
+  },
+  { q:"A grand jury witness receives formal use immunity after invoking the Fifth Amendment.",
+    opts:["May still refuse","Must testify","Forever immune","Trial only"],
+    ans:1, exp:"With statutory/use immunity, the witness can be compelled to testify because the testimony (and derivatives) can’t be used against them criminally."
+  },
+  { q:"An undercover agent overhears statements from a jailed defendant without questioning.",
+    opts:["Inadmissible custody","Miranda violation","No interrogation","Counsel required"],
+    ans:2, exp:"Miranda is triggered by custodial interrogation. Passive listening by an undercover agent is not interrogation."
+  },
+  { q:"Cocaine is found in a locked trunk. The driver has keys and admits knowledge.",
+    opts:["Actual possession","Joint possession","Constructive possession","Mere presence"],
+    ans:2, exp:"Access/control (keys) plus knowledge supports constructive possession even if not physically on the person."
+  },
+  { q:"Officers observe hand-to-hand drug exchanges without money changing hands.",
+    opts:["No distribution","Observation insufficient","Distribution does not require payment","UC required"],
+    ans:2, exp:"Distribution/sale concepts generally don’t require money to change hands—transfer can be enough depending on statute."
+  },
+  { q:"A suspect claims ignorance of illegal pills in his pocket.",
+    opts:["Possession","Authority","Knowledge","Distribution"],
+    ans:2, exp:"Many possession crimes require knowing possession. The key disputed element is knowledge."
+  },
+  { q:"Officers find heroin, scales, baggies, and cash during a search.",
+    opts:["Simple possession","Possession with intent to distribute","Manufacturing","Attempt"],
+    ans:1, exp:"Packaging materials, scales, and cash are classic indicators of intent to distribute rather than simple possession."
+  },
+  { q:"Subject shows paranoia, dilated pupils, and aggression.",
+    opts:["Depressant","Hallucinogen","Stimulant","Narcotic"],
+    ans:2, exp:"Dilated pupils, paranoia, and agitation are commonly associated with stimulants."
+  },
+  { q:"Victim reports amnesia after ingesting a party drug.",
+    opts:["LSD","Ketamine","GHB","Cocaine"],
+    ans:2, exp:"GHB is commonly associated with rapid sedation and amnesia in drug-facilitated assaults."
+  },
+  { q:"Report states “The suspect looked guilty.” Why is this improper?",
+    opts:["Hearsay","Legal conclusion","Miranda violation","Establishes PC"],
+    ans:1, exp:"“Looked guilty” is an improper conclusion/opinion rather than objective facts; reports should describe observable behavior."
+  },
+  { q:"Officers frisk without articulating armed and dangerous suspicion.",
+    opts:["PC missing","Consent missing","Reasonable suspicion missing","Warrant missing"],
+    ans:2, exp:"A Terry frisk requires reasonable suspicion the person is armed and dangerous; lacking that makes the frisk unlawful."
+  },
+  { q:"What governs use-of-force reasonableness?",
+    opts:["Officer intent","Suspect history","Totality of circumstances","Media presence"],
+    ans:2, exp:"Use-of-force reasonableness is judged under the totality of circumstances from the perspective of a reasonable officer."
+  },
+  { q:"Genuine ID with altered expiration date is classified as:",
+    opts:["Counterfeit","Forged","Altered","Invalid"],
+    ans:2, exp:"A real document that has been changed is typically classified as altered (not counterfeit)."
+  },
+  { q:"Raised lettering on ID indicates:",
+    opts:["RFID","Optical strip","Tactile printing","Magnetic strip"],
+    ans:2, exp:"Raised lettering/texture is tactile printing—one of the physical security features."
+  },
+  { q:"First priority at a hazmat scene:",
+    opts:["Evidence","Documentation","Life safety","Media"],
+    ans:2, exp:"Hazmat priorities start with life safety, then incident stabilization, then property/environment/evidence."
+  },
+  { q:"Command transfer occurs when:",
+    opts:["New agency arrives","Higher authority assumes command","Media arrives","Scene ends"],
+    ans:1, exp:"Transfer of command occurs when a qualified/higher authority formally assumes incident command."
+  },
+  { q:"Unknown UN number – which ERG section?",
+    opts:["Orange","Green","Blue/Yellow","White"],
+    ans:2, exp:"If you have an ID/UN number, you use the ERG number/name index pages (yellow for ID number; many tests accept 'Blue/Yellow' as the lookup sections)."
+  },
+  { q:"Evacuating civilians during chemical spill is:",
+    opts:["Recognize","Avoid","Isolate","Notify"],
+    ans:2, exp:"Evacuation/keeping people away is part of isolating the area to control exposure and prevent entry."
+  },
+  { q:"Powered-on laptop seized – document:",
+    opts:["Serial number","Screen display","Battery level","Owner"],
+    ans:1, exp:"If powered on, document what’s on the screen (state of the device) before changes occur."
+  },
+  { q:"Faraday bags are used to:",
+    opts:["Prevent corruption","Block signals","Preserve prints","Prevent moisture"],
+    ans:1, exp:"Faraday bags block radio signals to prevent remote wiping or network changes."
+  },
+  { q:"Video overwritten before extraction indicates failure to:",
+    opts:["Maintain custody","Isolate system","Read Miranda","Establish PC"],
+    ans:1, exp:"Failure to isolate/preserve a DVR/system can allow overwriting, destroying evidence."
+  },
+  { q:"Posting work info online creates:",
+    opts:["Chain issue","OPSEC risk","FOIA issue","Evidence issue"],
+    ans:1, exp:"Sharing operational details online can create operational security (OPSEC) risk."
+  },
+  { q:"Two offenses on one violation notice is improper because:",
+    opts:["Due process","Double jeopardy","One offense per VN","Supervisor approval"],
+    ans:2, exp:"Many enforcement systems require one offense per violation notice for clarity/processing."
+  },
+  { q:"OC used without decontamination violates duty to:",
+    opts:["Arrest","Investigate","Render aid","Preserve evidence"],
+    ans:2, exp:"After using OC, officers have a duty to render aid/ensure decontamination as needed."
+  },
+  { q:"OC spray is not a compliance tool because it is:",
+    opts:["Ineffective","Permanent","Use of force","Supervisor-required"],
+    ans:2, exp:"OC is a use-of-force option; it’s not a mere 'compliance tool'—it has force implications."
+  },
+  { q:"Loose transport of digital evidence risks:",
+    opts:["Suppression","Chain of custody","Miranda issue","Jurisdiction"],
+    ans:1, exp:"Improper packaging/transport undermines integrity and chain of custody."
+  },
+  { q:"Mishandled interrogation and reports risk:",
+    opts:["Civil suit only","Discipline only","Suppression of evidence","Media criticism"],
+    ans:2, exp:"Poor interrogation practices and sloppy reports can lead to suppression/exclusion of key evidence."
+  }
+];
+
+let questions = [];             // may be shuffled
+let order = [];                 // index mapping to baseQuestions
+let current = 0;
+let answers = [];               // selected option index or null
+let flagged = [];               // bool
+let started = false;
+let timerOn = false;
+let shuffleOn = false;
+let t0 = 0;
+let timerId = null;
+
+function startQuiz() {
+  timerOn = document.getElementById("toggleTimer").checked;
+  shuffleOn = document.getElementById("toggleShuffle").checked;
+
+  order = [...Array(baseQuestions.length).keys()];
+  if (shuffleOn) shuffleArray(order);
+
+  questions = order.map(i => baseQuestions[i]);
+  answers = Array(questions.length).fill(null);
+  flagged = Array(questions.length).fill(false);
+  current = 0;
+  started = true;
+
+  document.getElementById("screenStart").style.display = "none";
+  document.getElementById("screenResults").style.display = "none";
+  document.getElementById("screenQuiz").style.display = "block";
+  document.getElementById("jumpModal").style.display = "none";
+
+  document.getElementById("timerPill").style.display = timerOn ? "inline-flex" : "none";
+  if (timerOn) {
+    t0 = Date.now();
+    timerId = setInterval(tick, 250);
+    tick();
+  } else {
+    if (timerId) clearInterval(timerId);
+    timerId = null;
+  }
+
+  renderQ();
+}
+
+function restart() {
+  if (timerId) clearInterval(timerId);
+  timerId = null;
+  document.getElementById("screenResults").style.display = "none";
+  document.getElementById("screenQuiz").style.display = "none";
+  document.getElementById("jumpModal").style.display = "none";
+  document.getElementById("screenStart").style.display = "block";
+}
+
+function tick() {
+  const ms = Date.now() - t0;
+  document.getElementById("timerText").textContent = fmtTime(ms);
+}
+
+function fmtTime(ms) {
+  const s = Math.floor(ms/1000);
+  const m = Math.floor(s/60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2,'0')}`;
+}
+
+function renderQ() {
+  const q = questions[current];
+  document.getElementById("qNum").textContent = (current + 1);
+  document.getElementById("progressText").textContent = `${current+1}/${questions.length}`;
+  document.getElementById("qText").textContent = `${current+1}. ${q.q}`;
+
+  const selected = answers[current];
+  document.getElementById("selectedLabel").textContent = selected === null ? "None" : ["A","B","C","D"][selected];
+
+  const flagBtn = document.getElementById("flagBtn");
+  flagBtn.classList.toggle("on", flagged[current]);
+  flagBtn.textContent = flagged[current] ? "⚑ Flagged" : "⚑ Flag";
+
+  const choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+  q.opts.forEach((text, idx) => {
+    const label = document.createElement("label");
+    label.className = "choice";
+    if (selected === idx) label.classList.add("selected");
+    label.innerHTML = `
+      <input type="radio" name="choice" ${selected === idx ? "checked" : ""} />
+      <div><b>${["A","B","C","D"][idx]}.</b> ${escapeHtml(text)}</div>
+    `;
+    label.onclick = () => selectAnswer(idx);
+    choicesDiv.appendChild(label);
+  });
+
+  document.getElementById("prevBtn").disabled = (current === 0);
+  document.getElementById("nextBtn").textContent = (current === questions.length - 1) ? "Finish" : "Next";
+
+  const pct = ((current) / (questions.length-1)) * 100;
+  document.getElementById("progressBar").style.width = `${Math.max(0, Math.min(100, pct))}%`;
+
+  updateCounts();
+  setToast("");
+}
+
+function selectAnswer(idx) {
+  answers[current] = idx;
+  renderQ();
+}
+
+function clearAnswer() {
+  answers[current] = null;
+  renderQ();
+}
+
+function toggleFlag() {
+  flagged[current] = !flagged[current];
+  renderQ();
+}
+
+function nextQ() {
+  if (current === questions.length - 1) {
+    confirmSubmit();
+    return;
+  }
+  current++;
+  renderQ();
+}
+
+function prevQ() {
+  if (current > 0) {
+    current--;
+    renderQ();
+  }
+}
+
+function updateCounts() {
+  const answeredCount = answers.filter(a => a !== null).length;
+  const flaggedCount = flagged.filter(Boolean).length;
+  document.getElementById("answeredCount").textContent = answeredCount;
+  document.getElementById("flaggedCount").textContent = flaggedCount;
+}
+
+function confirmSubmit() {
+  const unanswered = answers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    const ok = confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`);
+    if (!ok) return;
+  }
+  submitQuiz();
+}
+
+function submitQuiz() {
+  if (timerId) clearInterval(timerId);
+  timerId = null;
+
+  document.getElementById("screenQuiz").style.display = "none";
+  document.getElementById("jumpModal").style.display = "none";
+  document.getElementById("screenResults").style.display = "block";
+
+  let correct = 0;
+  for (let i=0; i<questions.length; i++) {
+    if (answers[i] === questions[i].ans) correct++;
+  }
+
+  const pct = Math.round((correct/questions.length)*100);
+  document.getElementById("scoreText").textContent = `${correct}/${questions.length}`;
+  document.getElementById("percentText").textContent = `${pct}%`;
+  document.getElementById("finalTime").textContent = timerOn ? fmtTime(Date.now()-t0) : "—";
+
+  const msg = (pct >= 90) ? "Excellent work. Keep drilling the rules you missed."
+            : (pct >= 80) ? "Solid. Tighten up the few weak spots and you’re good."
+            : (pct >= 70) ? "Passing range. Review the missed explanations and re-run the quiz."
+            : "Needs work. Re-read the explanations and re-take until consistent.";
+  document.getElementById("scoreMsg").textContent = msg;
+
+  buildReview();
+}
+
+function buildReview() {
+  const list = document.getElementById("reviewList");
+  list.innerHTML = "";
+
+  for (let i=0; i<questions.length; i++) {
+    const q = questions[i];
+    const your = answers[i];
+    const correct = q.ans;
+    const item = document.createElement("div");
+    item.className = "reviewItem";
+
+    const tag = document.createElement("span");
+    if (your === null) { tag.className = "tag blank"; tag.textContent = "UNANSWERED"; }
+    else if (your === correct) { tag.className = "tag correct"; tag.textContent = "CORRECT"; }
+    else { tag.className = "tag wrong"; tag.textContent = "WRONG"; }
+
+    const flagTag = document.createElement("span");
+    flagTag.className = "tag";
+    flagTag.textContent = flagged[i] ? "FLAGGED" : "—";
+    flagTag.style.borderColor = flagged[i] ? "#b00020" : "#d0d0d0";
+    flagTag.style.color = flagged[i] ? "#b00020" : "#555";
+
+    const head = document.createElement("div");
+    head.className = "reviewHead";
+    head.innerHTML = `<b>Q${i+1}.</b> <span class="small muted">Your: ${your===null?"—":(["A","B","C","D"][your])} | Correct: ${["A","B","C","D"][correct]}</span>`;
+    head.appendChild(tag);
+    head.appendChild(flagTag);
+
+    const qt = document.createElement("div");
+    qt.className = "small";
+    qt.style.marginTop = "8px";
+    qt.innerHTML = `<b>Prompt:</b> ${escapeHtml(q.q)}`;
+
+    const opts = document.createElement("div");
+    opts.className = "small";
+    opts.style.marginTop = "8px";
+    opts.innerHTML = q.opts.map((t,idx)=>{
+      const letter = ["A","B","C","D"][idx];
+      const isC = idx===correct;
+      const isY = idx===your;
+      const mark = isC ? " ✅" : "";
+      const you = isY ? " (you)" : "";
+      return `<div style="margin:3px 0;">${letter}. ${escapeHtml(t)}${mark}${you}</div>`;
+    }).join("");
+
+    const ex = document.createElement("div");
+    ex.className = "explain";
+    ex.innerHTML = `<b>Explanation:</b> ${escapeHtml(q.exp)}`;
+
+    item.appendChild(head);
+    item.appendChild(qt);
+    item.appendChild(opts);
+    item.appendChild(ex);
+    list.appendChild(item);
+  }
+}
+
+function openJump() {
+  const modal = document.getElementById("jumpModal");
+  modal.style.display = modal.style.display === "none" ? "block" : "none";
+  buildJumpGrid();
+}
+
+function closeJump() {
+  document.getElementById("jumpModal").style.display = "none";
+}
+
+function buildJumpGrid() {
+  const grid = document.getElementById("jumpGrid");
+  grid.innerHTML = "";
+
+  for (let i=0; i<questions.length; i++) {
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = (i+1);
+    const isAnswered = answers[i] !== null;
+    const isFlagged = flagged[i];
+
+    btn.style.padding = "8px 0";
+    btn.style.borderRadius = "10px";
+    btn.style.fontWeight = "900";
+
+    if (isFlagged) { btn.style.borderColor = "#b00020"; btn.style.color = "#b00020"; }
+    else if (isAnswered) { btn.style.borderColor = "#0b7a2a"; btn.style.color = "#0b7a2a"; }
+    else { btn.style.borderColor = "#888"; btn.style.color = "#444"; }
+
+    btn.onclick = () => { current = i; closeJump(); renderQ(); window.scrollTo({top:0, behavior:"smooth"}); };
+    grid.appendChild(btn);
+  }
+}
+
+function setToast(msg, ok=null) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast";
+  if (ok === true) t.classList.add("ok");
+  if (ok === false) t.classList.add("bad");
+}
+
+function shuffleArray(a) {
+  for (let i=a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  const quizVisible = document.getElementById("screenQuiz").style.display !== "none";
+  if (!quizVisible) return;
+
+  if (e.key === "ArrowRight") { e.preventDefault(); nextQ(); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); prevQ(); }
+  if (["1","2","3","4"].includes(e.key)) {
+    const idx = parseInt(e.key,10)-1;
+    selectAnswer(idx);
+  }
+  if (e.key.toLowerCase() === "f") toggleFlag();
+});
+
+// Start with start screen
+</script>
+</body>
+</html>
